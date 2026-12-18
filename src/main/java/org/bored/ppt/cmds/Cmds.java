@@ -30,7 +30,7 @@ public class Cmds {
                     String n = StringArgumentType.getString(ctx, "name");
                     Puppet p = Puppet.spawn(src.getServer(), src.getLevel(), n, src.getPosition(), src.getRotation(), src.getPlayerOrException().yBodyRot);
                     if (p == null) {src.sendFailure(Component.literal("A player or an existing puppet with that name is already online."));return 0;}
-                    src.sendSuccess(() -> Component.literal("Create puppet " + n + " at current position."), true);return 1;
+                    src.sendSuccess(() -> Component.literal("Created puppet " + n + " at current position."), true);return 1;
                 })))
                 .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("pos", Vec3Argument.vec3(false)).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
