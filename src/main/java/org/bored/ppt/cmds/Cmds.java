@@ -47,13 +47,13 @@ public class Cmds {
                     if (sp instanceof Puppet p) {p.remove();return 1;}
                     src.sendFailure(Component.literal("No puppet found."));return 0;
                 })))
-                .then(Commands.literal("active").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("doRespawn").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
+                .then(Commands.literal("settings").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("doRespawn").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     ServerPlayer sp = src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name"));
                     if(sp instanceof Puppet p) {p.RESPAWN_ON_DEATH = BoolArgumentType.getBool(ctx, "value");return 1;}
                     src.sendFailure(Component.literal("No puppet with that name."));return 0;
                 })))))
-                .then(Commands.literal("active").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("acceptsItems").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
+                .then(Commands.literal("settings").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("acceptsItems").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     ServerPlayer sp = src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name"));
                     if(sp instanceof Puppet p) {p.ACCEPT_ITEMS = BoolArgumentType.getBool(ctx, "value");return 1;}
