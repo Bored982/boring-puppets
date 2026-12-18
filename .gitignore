@@ -1,0 +1,16 @@
+*.class
+
+*.log
+
+*.jar
+*.zip
+*.tar.gz
+*.rar
+
+hs_err_pid*
+replay_pid*
+
+.grade/
+.idea/
+build/
+run/
