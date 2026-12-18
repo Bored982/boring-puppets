@@ -3,6 +3,7 @@
 *.log
 
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.zip
 *.tar.gz
 *.rar
@@ -10,7 +11,7 @@
 hs_err_pid*
 replay_pid*
 
-.grade/
+.gradle/
 .idea/
 build/
 run/
