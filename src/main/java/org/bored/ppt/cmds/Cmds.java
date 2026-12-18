@@ -24,7 +24,7 @@ public class Cmds {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(
-            Commands.literal("puppet").requires(src -> src.hasPermission(2))
+            Commands.literal("puppets").requires(src -> src.hasPermission(2))
                 .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     String n = StringArgumentType.getString(ctx, "name");
