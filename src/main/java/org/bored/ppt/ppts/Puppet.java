@@ -17,7 +17,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import org.bored.ppt.PPTMod;
 import org.bored.ppt.conn.Connections;
+import org.bored.ppt.ppts.stg.Settings;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -26,6 +28,7 @@ public class Puppet extends ServerPlayer {
     @Nullable // Ill probably forget what any of these variables mean but thats ok
     private BlockPos mP = null;
     private Vec3 kb;
+    public Settings s;
 
     public boolean r = true;
     public boolean aI = false;
@@ -37,24 +40,53 @@ public class Puppet extends ServerPlayer {
     private volatile boolean p, rJ, rSk, rSt;
     private volatile float rSe, rF, rY, rP;
 
-    private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile) {super(server, level, profile);}
+    private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile, Settings s) {super(server, level, profile); this.s = new Settings(s);}
+    //private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile) {super(server, level, profile); s = new Settings();}
 
-    @Nullable
+    @Deprecated(forRemoval = true) @Nullable
     public static Puppet create(MinecraftServer srv, ServerLevel lvl, String n, Vec3 pos, Vec2 hrot, float brot) {
         if(srv.getPlayerList().getPlayerByName(n) != null) {return null;}
 
         GameProfile pro = new GameProfile(UUIDUtil.createOfflinePlayerUUID(n), n);
-        Puppet ppt = new Puppet(srv, lvl, pro);
+        Puppet ppt = new Puppet(srv, lvl, pro, new Settings());
 
         srv.getPlayerList().placeNewPlayer(new Connections(), ppt);
-        ppt.setPos(pos);
+        if (ppt.serverLevel() != lvl) ppt.teleportTo(lvl, pos.x, pos.y, pos.z, hrot.y, hrot.x);
+        else ppt.setPos(pos);
+
+        ppt.setYHeadRot(hrot.y);
+        ppt.yHeadRotO = hrot.y;
+        ppt.setYRot(hrot.y);
+        ppt.yRotO = hrot.y;
+        ppt.setXRot(hrot.x);
+        ppt.xRotO = hrot.x;
+        //ppt.setYBodyRot(brot);
+        //ppt.yBodyRotO = brot;
+        ppt.setHealth(20.0F);
+        ppt.unsetRemoved();
+        ppt.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+
+        ppt.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte) 0x7f);
+        return ppt;
+    }
+    @Nullable
+    public static Puppet create(MinecraftServer srv, ServerLevel lvl, String n, Vec3 pos, Vec2 hrot, Settings s) {
+        if(srv.getPlayerList().getPlayerByName(n) != null) {return null;}
+
+        GameProfile pro = new GameProfile(UUIDUtil.createOfflinePlayerUUID(n), n);
+        Puppet ppt = new Puppet(srv, lvl, pro, s);
+
+        srv.getPlayerList().placeNewPlayer(new Connections(), ppt);
+        if (ppt.serverLevel() != lvl) ppt.teleportTo(lvl, pos.x, pos.y, pos.z, hrot.y, hrot.x);
+        else ppt.setPos(pos);
 
         ppt.setYHeadRot(hrot.y);
         ppt.yHeadRotO = hrot.y;
         ppt.setXRot(hrot.x);
         ppt.xRotO = hrot.x;
-        ppt.setYBodyRot(brot);
-        ppt.yBodyRotO = brot;
+        // i think this does nothing
+        //ppt.setYBodyRot(brot);
+        //ppt.yBodyRotO = brot;
         ppt.setHealth(20.0F);
         ppt.unsetRemoved();
         ppt.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
@@ -66,15 +98,15 @@ public class Puppet extends ServerPlayer {
     @Override
     public void tick() {
         perTick();Inventory inv = this.getInventory();
-        if(!aI) {
+        if(!s.ACCEPTSITEMS) {
             for (int i = 0; i < inv.items.size(); i++) {
-                ItemStack s = inv.items.get(i);
-                if (s.isEmpty()) continue;
-                this.drop(s, true, false);
+                ItemStack mh = inv.items.get(i);
+                if (mh.isEmpty()) continue;
+                this.drop(mh, true, false);
                 inv.items.set(i, ItemStack.EMPTY);
             }
-            ItemStack off = inv.offhand.get(0);
-            if (!off.isEmpty()) {this.drop(off, true, false);inv.offhand.set(0, ItemStack.EMPTY);}
+            ItemStack oh = inv.offhand.get(0);
+            if (!oh.isEmpty()) {this.drop(oh, true, false);inv.offhand.set(0, ItemStack.EMPTY);}
         } else {
             for (int i = 0; i < inv.items.size(); i++) {
                 ItemStack s = inv.items.get(i);
@@ -85,8 +117,7 @@ public class Puppet extends ServerPlayer {
                 inv.items.set(i, ItemStack.EMPTY);
             }
         }
-        if(kb != null) {this.setDeltaMovement(kb);
-            kb = null;}
+        if(kb != null) {this.setDeltaMovement(kb);kb = null;}
         if(this.server.getTickCount() % 10 == 0) {this.connection.resetPosition();this.serverLevel().getChunkSource().move(this);}
         try {
             super.tick();
@@ -106,7 +137,8 @@ public class Puppet extends ServerPlayer {
         MinecraftServer s = this.server;
         s.tell(new TickTask(s.getTickCount() + 1, () -> {
             this.connection.onDisconnect(Component.literal("Puppet was destroyed"));
-            if(r) {ServerLevel overworld = s.overworld();Puppet.create(s, overworld, name, Vec3.atBottomCenterOf(overworld.getSharedSpawnPos()), new Vec2(0.0f, 0.0f), 0f);}
+            // i was whipping up pure shit in intellij
+            if(this.s.RESPAWN) {ServerLevel overworld = s.overworld();if(Puppet.create(s, overworld, name, Vec3.atBottomCenterOf(overworld.getSharedSpawnPos()), new Vec2(0.0f, 0.0f), this.s) == null) {PPTMod.Lgr.info("this is not good i think this is the end");PPTMod.Lgr.info("yeah i think this is the end bro i think were dead");}}
         }));
     }
 
@@ -145,7 +177,7 @@ public class Puppet extends ServerPlayer {
         this.setYRot(rY);
         this.setXRot(rP);
         this.setYHeadRot(rY);
-        this.setYBodyRot(rY);
+        //this.setYBodyRot(rY);
 
         if (!this.m || this.mP == null) return;
 

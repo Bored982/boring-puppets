@@ -17,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.bored.ppt.ppts.Puppet;
 import org.bored.ppt.PPTMod;
 import org.bored.ppt.ppts.func.Possess;
+import org.bored.ppt.ppts.stg.Settings;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Cmds {
@@ -28,7 +29,7 @@ public class Cmds {
                 .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     String n = StringArgumentType.getString(ctx, "name");
-                    Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, src.getPosition(), src.getRotation(), src.getPlayerOrException().yBodyRot);
+                    Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, src.getPosition(), src.getRotation(), new Settings());
                     if (p == null) {src.sendFailure(Component.literal("A player or an existing puppet with that name is already online."));return 0;}
                     src.sendSuccess(() -> Component.literal("Created puppet " + n + " at current position."), true);return 1;
                 })))
@@ -37,7 +38,7 @@ public class Cmds {
                     String n = StringArgumentType.getString(ctx, "name");
                     Vec3 pos = Vec3Argument.getVec3(ctx, "pos");
                     if (!src.getLevel().isLoaded(BlockPos.containing(pos))) {src.sendFailure(Component.literal("Position is not loaded."));return 0;}
-                    Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, pos, src.getRotation(), src.getPlayerOrException().yBodyRot);
+                    Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, pos, src.getRotation(), new Settings());
                     if (p == null) {src.sendFailure(Component.literal("A player or an existing puppet with that name is already online."));return 0;}
                     src.sendSuccess(() -> Component.literal("Created puppet " + n + " at " + pos.x + ", " + pos.y + ", " + pos.z), true);return 1;
                 }))))
@@ -47,16 +48,22 @@ public class Cmds {
                     if (sp instanceof Puppet p) {p.remove();return 1;}
                     src.sendFailure(Component.literal("No puppet found."));return 0;
                 })))
-                .then(Commands.literal("settings").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("doRespawn").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
+                .then(Commands.literal("configs").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     ServerPlayer sp = src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name"));
-                    if(sp instanceof Puppet p) {p.r = BoolArgumentType.getBool(ctx, "value");return 1;}
+                    if (sp instanceof Puppet p) {src.sendSuccess(() -> Component.literal(p.s.stg()), true); return 1;}
+                    src.sendFailure(Component.literal("No puppet specified."));return 0;
+                })))
+                .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("doRespawn").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
+                    CommandSourceStack src = ctx.getSource();
+                    ServerPlayer sp = src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name"));
+                    if(sp instanceof Puppet p) {p.s.RESPAWN = BoolArgumentType.getBool(ctx, "value");src.sendSuccess(() -> Component.literal("Respawns Enabled"), true);return 1;}
                     src.sendFailure(Component.literal("No puppet with that name."));return 0;
                 })))))
-                .then(Commands.literal("settings").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("acceptsItems").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
+                .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).then(Commands.literal("acceptsItems").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     ServerPlayer sp = src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name"));
-                    if(sp instanceof Puppet p) {p.r = BoolArgumentType.getBool(ctx, "value");return 1;}
+                    if(sp instanceof Puppet p) {p.s.ACCEPTSITEMS = BoolArgumentType.getBool(ctx, "value");src.sendSuccess(() -> Component.literal("Accepts Items Enabled"), true);return 1;}
                     src.sendFailure(Component.literal("No puppet with that name."));return 0;
                 })))))
                 .then(Commands.literal("possess").then(Commands.argument("name", StringArgumentType.word()).suggests(PUPPETS).executes(ctx -> {

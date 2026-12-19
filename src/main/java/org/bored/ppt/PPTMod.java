@@ -26,5 +26,5 @@ public class PPTMod {
 
     private void initC(final FMLCommonSetupEvent e) {Lgr.info("Client: Hello World!");}
     @SubscribeEvent public void initS(ServerStartingEvent e) {Lgr.info("Server: Hello World!");}
-    @SubscribeEvent public void pickupItems(EntityItemPickupEvent e) {if(e.getEntity() instanceof Puppet p && p.aI) {if(p.maxItemsReached()) e.setCanceled(true);} else if(e.getEntity() instanceof Puppet p && !p.aI) e.setCanceled(true);}
+    @SubscribeEvent public void pickupItems(EntityItemPickupEvent e) {if(e.getEntity() instanceof Puppet p && p.s.ACCEPTSITEMS) {if(p.maxItemsReached()) e.setCanceled(true);} else if(e.getEntity() instanceof Puppet p && !p.s.ACCEPTSITEMS) e.setCanceled(true);}
 }
