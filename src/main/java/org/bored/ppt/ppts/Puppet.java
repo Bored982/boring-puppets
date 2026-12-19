@@ -159,8 +159,8 @@ public class Puppet extends ServerPlayer {
         if (++this.mT % 6 == 0) this.swing(InteractionHand.MAIN_HAND, true);
 
         this.mDMG += state.getDestroyProgress(this, this.serverLevel(), this.mP);
-        int crackStage = Math.min(9, (int) (this.mDMG * 10.0F));
-        this.serverLevel().destroyBlockProgress(this.getId(), this.mP, crackStage);
+        int crack = Math.min(9, (int) (this.mDMG * 10.0F));
+        this.serverLevel().destroyBlockProgress(this.getId(), this.mP, crack);
         if (this.mDMG >= 1.0F) {
             this.serverLevel().destroyBlockProgress(this.getId(), this.mP, -1);
             this.gameMode.destroyBlock(this.mP);
@@ -210,7 +210,7 @@ public class Puppet extends ServerPlayer {
     }
 
     @Deprecated(forRemoval = true)
-    private void perMiningTick() {
+    private void perMiningTick0() {
         if (!this.m || this.mP == null) return;
 
         BlockState state = this.serverLevel().getBlockState(this.mP);
