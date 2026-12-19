@@ -15,15 +15,16 @@ import org.slf4j.Logger;
 @Mod(PPTMod.MODID)
 public class PPTMod {
     public static final String MODID = "ppt";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger Lgr = LogUtils.getLogger();
+
 
     public PPTMod() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(this::commonSetup);
+        IEventBus eb = FMLJavaModLoadingContext.get().getModEventBus();
+        eb.addListener(this::initC);
         MinecraftForge.EVENT_BUS.register(this);
     }
 
-    private void commonSetup(final FMLCommonSetupEvent event) {LOGGER.info("Client: Hello World!");}
-    @SubscribeEvent public void onServerStarting(ServerStartingEvent event) {LOGGER.info("Server: Hello World!");}
-    @SubscribeEvent public void onItemPickup(EntityItemPickupEvent e) {if(e.getEntity() instanceof Puppet p && p.ACCEPT_ITEMS) {if(p.maxItemsReached()) e.setCanceled(true);} else if(e.getEntity() instanceof Puppet p && !p.ACCEPT_ITEMS) e.setCanceled(true);}
+    private void initC(final FMLCommonSetupEvent e) {Lgr.info("Client: Hello World!");}
+    @SubscribeEvent public void initS(ServerStartingEvent e) {Lgr.info("Server: Hello World!");}
+    @SubscribeEvent public void pickupItems(EntityItemPickupEvent e) {if(e.getEntity() instanceof Puppet p && p.aI) {if(p.maxItemsReached()) e.setCanceled(true);} else if(e.getEntity() instanceof Puppet p && !p.aI) e.setCanceled(true);}
 }

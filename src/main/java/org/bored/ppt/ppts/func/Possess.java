@@ -18,63 +18,52 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Possess {
-
-    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static final Map<UUID, Session> sMap = new HashMap<>();
 
     private record Session(Puppet ppt) {}
 
-    private static boolean inRange(ServerPlayer sp, Puppet ppt) {
+    private static boolean range(ServerPlayer sp, Puppet ppt) {
         double max = sp.server.getPlayerList().getViewDistance() * 16.0;
         return sp.serverLevel() == ppt.serverLevel() && sp.distanceToSqr(ppt) <= max * max;
     }
 
-    public static boolean start(ServerPlayer sp, Puppet ppt) {
-        if (SESSIONS.containsKey(sp.getUUID())) return false;
-        for (Session s : SESSIONS.values()) {if (s.ppt == ppt) return false;}
-        if (!inRange(sp, ppt)) return false;
+    public static boolean init(ServerPlayer sp, Puppet ppt) {
+        if (sMap.containsKey(sp.getUUID())) return false;
+        for (Session s : sMap.values()) {if (s.ppt == ppt) return false;}
+        if (!range(sp, ppt)) return false;
 
-        SESSIONS.put(sp.getUUID(), new Session(ppt));
-        ppt.setPossessor(sp.getUUID());
-        ppt.setPossessed(true);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CPossess.start(ppt));
-        return true;
+        sMap.put(sp.getUUID(), new Session(ppt));
+        //ppt.setPossessor(sp.getUUID());
+        ppt.possessed(true);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CPossess.start(ppt));return true;
     }
 
-    public static boolean stop(ServerPlayer owner) {
-        Session s = SESSIONS.remove(owner.getUUID());
+    public static boolean stop(ServerPlayer o) {
+        Session s = sMap.remove(o.getUUID());
         if (s == null) return false;
-        end(s);
-        return true;
+        end(s); return true;
     }
 
     private static void end(Session s) {
-        s.ppt.setPossessed(false);
-        s.ppt.setPossessor(null);
+        s.ppt.possessed(false);
+        //s.ppt.setPossessor(null);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> CPossess::stop);
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || SESSIONS.isEmpty()) return;
+    public static void tick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || sMap.isEmpty()) return;
 
-        Iterator<Map.Entry<UUID, Session>> it = SESSIONS.entrySet().iterator();
+        Iterator<Map.Entry<UUID, Session>> it = sMap.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, Session> entry = it.next();
-            Session s = entry.getValue();
-            ServerPlayer owner = event.getServer().getPlayerList().getPlayer(entry.getKey());
+            Map.Entry<UUID, Session> e = it.next();
+            Session s = e.getValue();
+            ServerPlayer sp = event.getServer().getPlayerList().getPlayer(e.getKey());
             Puppet ppt = s.ppt;
-
-            boolean valid = owner != null && !owner.isRemoved()
-                    && !ppt.isRemoved() && !ppt.isDeadOrDying()
-                    && inRange(owner, ppt);
-
-            if (!valid) {
-                end(s);
-                it.remove();
-            }
+            //boolean valid = sp != null && !sp.isRemoved() && !ppt.isRemoved() && !ppt.isDeadOrDying() && range(sp, ppt);
+            if (!(sp != null && !sp.isRemoved() && !ppt.isRemoved() && !ppt.isDeadOrDying() && range(sp, ppt))) {end(s);it.remove();}
         }
     }
 
-    @SubscribeEvent
-    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {if(e.getEntity() instanceof ServerPlayer sp) stop(sp);}
+    @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e) {if(e.getEntity() instanceof ServerPlayer sp) stop(sp);}
 }

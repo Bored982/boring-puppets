@@ -13,6 +13,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -22,8 +23,8 @@ import org.bored.ppt.ppts.Puppet;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class CPossess {
-    private static boolean wasAttackDown = false;
-    private static boolean wasUseDown = false;
+    private static boolean lcd = false;
+    private static boolean rcd = false;
     private static float[] bl;
     private static float[] bs;
 
@@ -37,9 +38,8 @@ public class CPossess {
             puppet = p;
         });
     }
-    public static void stop() {Minecraft mc = Minecraft.getInstance();mc.execute(() -> {puppet = null;if (mc.player != null) mc.setCameraEntity(mc.player);});}
 
-    private static void syncCam(float partial) {
+    private static void sync(float partial) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         Entity cam = mc.getCameraEntity();
@@ -58,7 +58,7 @@ public class CPossess {
         }
     }
 
-    private static void ensureCamera() {
+    private static void cam() {
         Minecraft mc = Minecraft.getInstance();
         Puppet p = puppet;
         if (p == null || mc.level == null) return;
@@ -74,14 +74,14 @@ public class CPossess {
     }
 
     @SubscribeEvent
-    public static void onMovementInput(MovementInputUpdateEvent e) {
+    public static void move(MovementInputUpdateEvent e) {
         Puppet ppt = puppet;
         LocalPlayer p = Minecraft.getInstance().player;
         if (ppt == null || p == null) return;
 
         Input in = e.getInput();
 
-        ppt.setInput(in.leftImpulse, in.forwardImpulse, in.jumping, in.shiftKeyDown, (Minecraft.getInstance().options.keySprint.isDown() && in.forwardImpulse > 0.8F), p.getYRot(), p.getXRot());
+        ppt.inp(in.leftImpulse, in.forwardImpulse, in.jumping, in.shiftKeyDown, (Minecraft.getInstance().options.keySprint.isDown() && in.forwardImpulse > 0.8F), p.getYRot(), p.getXRot());
 
         in.leftImpulse = 0;
         in.forwardImpulse = 0;
@@ -94,7 +94,7 @@ public class CPossess {
     }
 
     @SubscribeEvent
-    public static void onInteract(InputEvent.InteractionKeyMappingTriggered e) {
+    public static void interact(InputEvent.InteractionKeyMappingTriggered e) {
         Puppet p = puppet;
         Minecraft mc = Minecraft.getInstance();
         if (p == null || mc.player == null) return;
@@ -107,24 +107,24 @@ public class CPossess {
         BlockHitResult blockHit = (h instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) ? bh : null;
 
         if (e.isAttack()) {
-            if (!wasAttackDown) {
-                wasAttackDown = true;
+            if (!lcd) {
+                lcd = true;
                 p.rlc(entityId, blockHit);
             }
         } else if (e.isUseItem()) {
-            if (!wasUseDown) {
-                wasUseDown = true;
+            if (!rcd) {
+                rcd = true;
                 p.rrc(entityId, blockHit);
             }
         }
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent e) {
+    public static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.START) return;
         pop();
-        ensureCamera();
-        syncCam(1.0F);
+        cam();
+        sync(1.0F);
 
         Puppet p = puppet;
         Minecraft mc = Minecraft.getInstance();
@@ -135,24 +135,22 @@ public class CPossess {
             HitResult h = mc.hitResult;
             BlockHitResult blockHit = (h instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) ? bh : null;
             p.umt(blockHit);
-        } else if (wasAttackDown) {
-            wasAttackDown = false;
+        } else if (lcd) {
+            lcd = false;
             p.sm();
         }
 
         boolean isUseDown = mc.options.keyUse.isDown() && mc.screen == null;
-        if (!isUseDown && wasUseDown) {
-            wasUseDown = false;
+        if (!isUseDown && rcd) {
+            rcd = false;
             p.su();
         }
     }
 
     @SubscribeEvent
-    public static void onBodyRenderPre(RenderPlayerEvent.Pre e) {
+    public static void rPreBody(RenderPlayerEvent.Pre e) {
         LocalPlayer p = Minecraft.getInstance().player;
-        float[] l = bl;
-        if (puppet == null || l == null || p == null || e.getEntity() != p) return;
-
+        float[] l = bl;if (puppet == null || l == null || p == null || e.getEntity() != p) return;
         bs = new float[]{p.getYRot(), p.yRotO, p.getXRot(), p.xRotO, p.yHeadRot, p.yHeadRotO, p.yBodyRot, p.yBodyRotO};
 
         p.setYRot(l[0]);
@@ -166,10 +164,9 @@ public class CPossess {
     }
 
     @SubscribeEvent
-    public static void onBodyRenderPost(RenderPlayerEvent.Post e) {
+    public static void rPostBody(RenderPlayerEvent.Post e) {
         LocalPlayer p = Minecraft.getInstance().player;
-        float[] s = bs;
-        if (s == null || p == null || e.getEntity() != p) return;
+        float[] s = bs; if (s == null || p == null || e.getEntity() != p) return;
 
         p.setYRot(s[0]);
         p.yRotO = s[1];
@@ -181,9 +178,7 @@ public class CPossess {
         p.yBodyRotO = s[7];
         bs = null;
     }
-
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {if (event.phase == TickEvent.Phase.START) {pop();syncCam(event.renderTickTime);}}
-    @SubscribeEvent
-    public static void onRenderHand(net.minecraftforge.client.event.RenderHandEvent event) {if (puppet != null) {event.setCanceled(true);}}
+    public static void stop() {Minecraft mc = Minecraft.getInstance();mc.execute(() -> {puppet = null;if (mc.player != null) mc.setCameraEntity(mc.player);});}
+    @SubscribeEvent public static void perTick(TickEvent.RenderTickEvent event) {if (event.phase == TickEvent.Phase.START) {pop();sync(event.renderTickTime);}}
+    @SubscribeEvent public static void rHands(RenderHandEvent event) {if (puppet != null) {event.setCanceled(true);}}
 }
