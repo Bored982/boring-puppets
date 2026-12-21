@@ -28,16 +28,17 @@ public class Puppet extends ServerPlayer {
     @Nullable // Ill probably forget what any of these variables mean but thats ok
     private BlockPos mP = null;
     private Vec3 kb;
+
     public Settings s;
 
-    public boolean r = true;
-    public boolean aI = false;
+    @Deprecated(forRemoval = true)
+    public boolean r = true, aI = false;
 
     private boolean m = false;
     private float mDMG = 0.0F;
     private int mT = 0;
 
-    private volatile boolean p, rJ, rSk, rSt;
+    private volatile boolean ai, p, rJ, rSk, rSt;
     private volatile float rSe, rF, rY, rP;
 
     private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile, Settings s) {super(server, level, profile); this.s = new Settings(s);}
@@ -142,7 +143,8 @@ public class Puppet extends ServerPlayer {
         }));
     }
 
-    public void possessed(boolean p) {
+    @Deprecated(forRemoval = true)
+    public void possessButPastParticiple(boolean p) {
         this.p = p;
         if(p) return;
         rSe = 0;
@@ -167,8 +169,21 @@ public class Puppet extends ServerPlayer {
         this.rP = pitch;
     }
 
+    private void stop() {
+        rSe = 0;
+        rF = 0;
+        rJ = false;
+        rSk = false;
+        rSt = false;
+        this.xxa = 0.0f;
+        this.zza = 0.0f;
+        this.setJumping(false);
+        this.setShiftKeyDown(false);
+        this.setSprinting(false);
+    }
+
     private void perTick() {
-        if (!p) return;
+        if (!p && !ai) return;
         this.xxa = rSe;
         this.zza = rF;
         this.setJumping(rJ && ((!this.serverLevel().noCollision(this, this.getBoundingBox().move(0.0, -0.05, 0.0))) || this.isInWater() || this.isInLava()));
@@ -334,9 +349,12 @@ public class Puppet extends ServerPlayer {
     }
 
     public boolean maxItemsReached() {return carrying() >= 2;}
+    public void possessed(boolean p) {this.p = p;if (p || ai) return;stop();}
     public void remove() {this.server.tell(new TickTask(this.server.getTickCount(), () -> this.connection.onDisconnect(Component.literal("Puppet destroyed"))));}
+    public void ai(boolean on) {this.ai = on;if (!on && !p) stop();}
     public void sm() {this.server.execute(this::smi);}
     public void su() {this.server.execute(this::releaseUsingItem);}
+    public boolean p() {return p;}
     @Override public boolean isPushable() {return false;}
     @Override public void knockback(double strength, double x, double z) {super.knockback(strength, x, z);this.kb = this.getDeltaMovement();}
 }

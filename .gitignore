@@ -1,17 +1,10 @@
-*.class
+*.ipr
+*.iws
+*.iml
+.idea
 
-*.log
+build
+.gradle
 
-*.jar
-!gradle/wrapper/gradle-wrapper.jar
-*.zip
-*.tar.gz
-*.rar
+run
 
-hs_err_pid*
-replay_pid*
-
-.gradle/
-.idea/
-build/
-run/
