@@ -44,12 +44,6 @@ public class Possess {
         end(s); return true;
     }
 
-    private static void end(Session s) {
-        s.ppt.possessed(false);
-        //s.ppt.setPossessor(null);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> CPossess::stop);
-    }
-
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || sMap.isEmpty()) return;
@@ -60,10 +54,10 @@ public class Possess {
             Session s = e.getValue();
             ServerPlayer sp = event.getServer().getPlayerList().getPlayer(e.getKey());
             Puppet ppt = s.ppt;
-            //boolean valid = sp != null && !sp.isRemoved() && !ppt.isRemoved() && !ppt.isDeadOrDying() && range(sp, ppt);
             if (!(sp != null && !sp.isRemoved() && !ppt.isRemoved() && !ppt.isDeadOrDying() && range(sp, ppt))) {end(s);it.remove();}
         }
     }
 
+    private static void end(Session s) {s.ppt.possessed(false);DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> CPossess::stop);}
     @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e) {if(e.getEntity() instanceof ServerPlayer sp) stop(sp);}
 }

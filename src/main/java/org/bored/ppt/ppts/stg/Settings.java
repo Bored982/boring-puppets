@@ -10,6 +10,7 @@ public class Settings {
     public boolean PUNISHES = false;
     public boolean DESTRUCTIVE = false;
 
+    @Deprecated(forRemoval = false, since = "v0.0.2-unstable")
     public Settings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE) {
         this.RESPAWN = RESPAWN;
         this.ACCEPTSITEMS = ACCEPTSITEMS;

@@ -14,11 +14,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Makes a puppet follow a player. It feeds the same controls to the puppet that possession does
- * (strafe, forward, jump, sprint, yaw, pitch), so movement, sprinting and jumping behave identically.
- * Possession always wins: while a player is possessing the puppet, walking pauses.
- */
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Follow {
     private static final Map<UUID, UUID> sMap = new HashMap<>();

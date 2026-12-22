@@ -9,7 +9,6 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
@@ -20,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import org.bored.ppt.PPTMod;
 import org.bored.ppt.conn.Connections;
 import org.bored.ppt.ppts.stg.Settings;
+import org.bored.ppt.ppts.stg.misc.AcceptsItems;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -31,9 +31,6 @@ public class Puppet extends ServerPlayer {
 
     public Settings s;
 
-    @Deprecated(forRemoval = true)
-    public boolean r = true, aI = false;
-
     private boolean m = false;
     private float mDMG = 0.0F;
     private int mT = 0;
@@ -42,34 +39,7 @@ public class Puppet extends ServerPlayer {
     private volatile float rSe, rF, rY, rP;
 
     private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile, Settings s) {super(server, level, profile); this.s = new Settings(s);}
-    //private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile) {super(server, level, profile); s = new Settings();}
 
-    @Deprecated(forRemoval = true) @Nullable
-    public static Puppet create(MinecraftServer srv, ServerLevel lvl, String n, Vec3 pos, Vec2 hrot, float brot) {
-        if(srv.getPlayerList().getPlayerByName(n) != null) {return null;}
-
-        GameProfile pro = new GameProfile(UUIDUtil.createOfflinePlayerUUID(n), n);
-        Puppet ppt = new Puppet(srv, lvl, pro, new Settings());
-
-        srv.getPlayerList().placeNewPlayer(new Connections(), ppt);
-        if (ppt.serverLevel() != lvl) ppt.teleportTo(lvl, pos.x, pos.y, pos.z, hrot.y, hrot.x);
-        else ppt.setPos(pos);
-
-        ppt.setYHeadRot(hrot.y);
-        ppt.yHeadRotO = hrot.y;
-        ppt.setYRot(hrot.y);
-        ppt.yRotO = hrot.y;
-        ppt.setXRot(hrot.x);
-        ppt.xRotO = hrot.x;
-        //ppt.setYBodyRot(brot);
-        //ppt.yBodyRotO = brot;
-        ppt.setHealth(20.0F);
-        ppt.unsetRemoved();
-        ppt.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
-
-        ppt.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte) 0x7f);
-        return ppt;
-    }
     @Nullable
     public static Puppet create(MinecraftServer srv, ServerLevel lvl, String n, Vec3 pos, Vec2 hrot, Settings s) {
         if(srv.getPlayerList().getPlayerByName(n) != null) {return null;}
@@ -85,9 +55,6 @@ public class Puppet extends ServerPlayer {
         ppt.yHeadRotO = hrot.y;
         ppt.setXRot(hrot.x);
         ppt.xRotO = hrot.x;
-        // i think this does nothing
-        //ppt.setYBodyRot(brot);
-        //ppt.yBodyRotO = brot;
         ppt.setHealth(20.0F);
         ppt.unsetRemoved();
         ppt.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
@@ -98,26 +65,8 @@ public class Puppet extends ServerPlayer {
 
     @Override
     public void tick() {
-        perTick();Inventory inv = this.getInventory();
-        if(!s.ACCEPTSITEMS) {
-            for (int i = 0; i < inv.items.size(); i++) {
-                ItemStack mh = inv.items.get(i);
-                if (mh.isEmpty()) continue;
-                this.drop(mh, true, false);
-                inv.items.set(i, ItemStack.EMPTY);
-            }
-            ItemStack oh = inv.offhand.get(0);
-            if (!oh.isEmpty()) {this.drop(oh, true, false);inv.offhand.set(0, ItemStack.EMPTY);}
-        } else {
-            for (int i = 0; i < inv.items.size(); i++) {
-                ItemStack s = inv.items.get(i);
-                if (s.isEmpty() || i == inv.selected) continue;
-                if (inv.items.get(inv.selected).isEmpty()) inv.items.set(inv.selected, s);
-                else if (inv.offhand.get(0).isEmpty()) inv.offhand.set(0, s);
-                else this.drop(s, true, false);
-                inv.items.set(i, ItemStack.EMPTY);
-            }
-        }
+        perTick();
+        AcceptsItems.perTick(this);
         if(kb != null) {this.setDeltaMovement(kb);kb = null;}
         if(this.server.getTickCount() % 10 == 0) {this.connection.resetPosition();this.serverLevel().getChunkSource().move(this);}
         try {
@@ -141,22 +90,6 @@ public class Puppet extends ServerPlayer {
             // i was whipping up pure shit in intellij
             if(this.s.RESPAWN) {ServerLevel overworld = s.overworld();if(Puppet.create(s, overworld, name, Vec3.atBottomCenterOf(overworld.getSharedSpawnPos()), new Vec2(0.0f, 0.0f), this.s) == null) {PPTMod.Lgr.info("this is not good i think this is the end");PPTMod.Lgr.info("yeah i think this is the end bro i think were dead");}}
         }));
-    }
-
-    @Deprecated(forRemoval = true)
-    public void possessButPastParticiple(boolean p) {
-        this.p = p;
-        if(p) return;
-        rSe = 0;
-        rF = 0;
-        rJ = false;
-        rSk = false;
-        rSt = false;
-        this.xxa = 0.0f;
-        this.zza = 0.0f;
-        this.setJumping(false);
-        this.setShiftKeyDown(false);
-        this.setSprinting(false);
     }
 
     public void inp(float strafe, float forward, boolean jump, boolean sneak, boolean sprint, float yaw, float pitch) {
@@ -222,62 +155,6 @@ public class Puppet extends ServerPlayer {
         Entity target = this.serverLevel().getEntity(eid);
         if (target != null && target != this && this.distanceToSqr(target) < 36.0D) this.attack(target);
         this.resetAttackStrengthTicker();
-    }
-
-    private int carrying() {
-        Inventory inv = this.getInventory();
-        int n = 0;
-        for (ItemStack s : inv.items) if (!s.isEmpty()) n++;
-        for (ItemStack s : inv.offhand) if (!s.isEmpty()) n++;
-        return n;
-    }
-
-    @Deprecated(forRemoval = true)
-    private void limInv0() {
-        Inventory inv = this.getInventory();
-        if(!aI) {
-            for (int i = 0; i < inv.items.size(); i++) {
-                ItemStack s = inv.items.get(i);
-                if (s.isEmpty()) continue;
-                this.drop(s, true, false);
-                inv.items.set(i, ItemStack.EMPTY);
-            }
-            ItemStack off = inv.offhand.get(0);
-            if (!off.isEmpty()) {this.drop(off, true, false);inv.offhand.set(0, ItemStack.EMPTY);}
-        } else {
-            for (int i = 0; i < inv.items.size(); i++) {
-                ItemStack s = inv.items.get(i);
-                if (s.isEmpty() || i == inv.selected) continue;
-                if (inv.items.get(inv.selected).isEmpty()) inv.items.set(inv.selected, s);
-                else if (inv.offhand.get(0).isEmpty()) inv.offhand.set(0, s);
-                else this.drop(s, true, false);
-                inv.items.set(i, ItemStack.EMPTY);
-            }
-        }
-    }
-
-    @Deprecated(forRemoval = true)
-    private void perMiningTick0() {
-        if (!this.m || this.mP == null) return;
-
-        BlockState state = this.serverLevel().getBlockState(this.mP);
-        if (state.isAir()) {
-            this.mP = null;
-            this.mDMG = 0.0F;
-            return;
-        }
-
-        if (++this.mT % 6 == 0) this.swing(InteractionHand.MAIN_HAND, true);
-
-        this.mDMG += state.getDestroyProgress(this, this.serverLevel(), this.mP);
-        int crackStage = Math.min(9, (int) (this.mDMG * 10.0F));
-        this.serverLevel().destroyBlockProgress(this.getId(), this.mP, crackStage);
-        if (this.mDMG >= 1.0F) {
-            this.serverLevel().destroyBlockProgress(this.getId(), this.mP, -1);
-            this.gameMode.destroyBlock(this.mP);
-            this.mP = null;
-            this.mDMG = 0.0F;
-        }
     }
 
     //Update Mining Target
@@ -348,7 +225,6 @@ public class Puppet extends ServerPlayer {
         });
     }
 
-    public boolean maxItemsReached() {return carrying() >= 2;}
     public void possessed(boolean p) {this.p = p;if (p || ai) return;stop();}
     public void remove() {this.server.tell(new TickTask(this.server.getTickCount(), () -> this.connection.onDisconnect(Component.literal("Puppet destroyed"))));}
     public void ai(boolean on) {this.ai = on;if (!on && !p) stop();}

@@ -17,9 +17,7 @@ public class Connections extends Connection {
     }
 
     @Override public void send(@NotNull Packet<?> packet) {}
-
     @Override public void send(@NotNull Packet<?> packet, @Nullable PacketSendListener listener) {}
-
     @Override public void setReadOnly() {}
     @Override public void handleDisconnection() {}
 }
