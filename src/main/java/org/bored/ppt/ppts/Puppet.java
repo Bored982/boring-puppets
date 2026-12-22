@@ -87,8 +87,6 @@ public class Puppet extends ServerPlayer {
         MinecraftServer s = this.server;
         s.tell(new TickTask(s.getTickCount() + 1, () -> {
             this.connection.onDisconnect(Component.literal("Puppet was destroyed"));
-            // i was whipping up pure shit in intellij
-            if(this.s.RESPAWN) {ServerLevel overworld = s.overworld();if(Puppet.create(s, overworld, name, Vec3.atBottomCenterOf(overworld.getSharedSpawnPos()), new Vec2(0.0f, 0.0f), this.s) == null) {PPTMod.Lgr.info("this is not good i think this is the end");PPTMod.Lgr.info("yeah i think this is the end bro i think were dead");}}
         }));
     }
 
