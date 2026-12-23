@@ -20,6 +20,7 @@ import org.bored.ppt.PPTMod;
 import org.bored.ppt.conn.Connections;
 import org.bored.ppt.ppts.stg.Settings;
 import org.bored.ppt.ppts.stg.misc.AcceptsItems;
+import org.bored.ppt.ppts.stg.misc.DoRespawn;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -83,11 +84,8 @@ public class Puppet extends ServerPlayer {
         this.deathTime = 0;
         this.getFoodData().setFoodLevel(20);
 
-        String name = this.getGameProfile().getName();
         MinecraftServer s = this.server;
-        s.tell(new TickTask(s.getTickCount() + 1, () -> {
-            this.connection.onDisconnect(Component.literal("Puppet was destroyed"));
-        }));
+        s.tell(new TickTask(s.getTickCount(), () -> {this.connection.onDisconnect(Component.literal("Puppet was destroyed"));DoRespawn.schedule(this);}));
     }
 
     public void inp(float strafe, float forward, boolean jump, boolean sneak, boolean sprint, float yaw, float pitch) {
@@ -229,6 +227,7 @@ public class Puppet extends ServerPlayer {
     public void sm() {this.server.execute(this::smi);}
     public void su() {this.server.execute(this::releaseUsingItem);}
     public boolean p() {return p;}
+    public String n() {return this.getGameProfile().getName();}
     @Override public boolean isPushable() {return false;}
     @Override public void knockback(double strength, double x, double z) {super.knockback(strength, x, z);this.kb = this.getDeltaMovement();}
 }

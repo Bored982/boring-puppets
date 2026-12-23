@@ -23,27 +23,26 @@ import org.bored.ppt.ppts.Puppet;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class CPossess {
+    private static final Minecraft mc = Minecraft.getInstance();
     private static boolean lcd = false;
     private static boolean rcd = false;
     private static float[] bl;
     private static float[] bs;
 
-    private static volatile Puppet puppet;
+    private static volatile Puppet ppt;
 
     public static void start(Puppet p) {
-        Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             LocalPlayer me = mc.player;
             if (me != null) bl = new float[]{me.getYRot(), me.getXRot(), me.yHeadRot, me.yBodyRot};
-            puppet = p;
+            ppt = p;
         });
     }
 
     private static void sync(float partial) {
-        Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         Entity cam = mc.getCameraEntity();
-        if (puppet == null || player == null || cam == null || cam == player) return;
+        if (ppt == null || player == null || cam == null || cam == player) return;
 
         float yaw = player.getViewYRot(partial);
         float pitch = player.getViewXRot(partial);
@@ -59,29 +58,25 @@ public class CPossess {
     }
 
     private static void cam() {
-        Minecraft mc = Minecraft.getInstance();
-        Puppet p = puppet;
-        if (p == null || mc.level == null) return;
-        Entity target = mc.level.getEntity(p.getId());
-        if (target != null && mc.getCameraEntity() != target) mc.setCameraEntity(target);
+        if(ppt == null || mc.level == null) return;
+        Entity target = mc.level.getEntity(ppt.getId());
+        if(target != null && mc.getCameraEntity() != target) mc.setCameraEntity(target);
     }
 
     private static void pop() {
-        Minecraft mc = Minecraft.getInstance();
-        if (puppet == null || !(mc.getCameraEntity() instanceof Player pl) || pl == mc.player) return;
-        for (ItemStack s : pl.getInventory().items) s.setPopTime(0);
-        for (ItemStack s : pl.getInventory().offhand) s.setPopTime(0);
+        if(ppt == null || !(mc.getCameraEntity() instanceof Player pl) || pl == mc.player) return;
+        for(ItemStack s : pl.getInventory().items) s.setPopTime(0);
+        for(ItemStack s : pl.getInventory().offhand) s.setPopTime(0);
     }
 
     @SubscribeEvent
     public static void move(MovementInputUpdateEvent e) {
-        Puppet ppt = puppet;
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (ppt == null || p == null) return;
+        LocalPlayer p = mc.player;
+        if(CPossess.ppt == null || p == null) return;
 
         Input in = e.getInput();
 
-        ppt.inp(in.leftImpulse, in.forwardImpulse, in.jumping, in.shiftKeyDown, (Minecraft.getInstance().options.keySprint.isDown() && in.forwardImpulse > 0.8F), p.getYRot(), p.getXRot());
+        CPossess.ppt.inp(in.leftImpulse, in.forwardImpulse, in.jumping, in.shiftKeyDown, (mc.options.keySprint.isDown() && in.forwardImpulse > 0.8F), p.getYRot(), p.getXRot());
 
         in.leftImpulse = 0;
         in.forwardImpulse = 0;
@@ -95,62 +90,50 @@ public class CPossess {
 
     @SubscribeEvent
     public static void interact(InputEvent.InteractionKeyMappingTriggered e) {
-        Puppet p = puppet;
-        Minecraft mc = Minecraft.getInstance();
-        if (p == null || mc.player == null) return;
+        if (ppt == null || mc.player == null) return;
 
         e.setCanceled(true);
         e.setSwingHand(false);
 
         HitResult h = mc.hitResult;
-        Integer entityId = (h instanceof EntityHitResult eh) ? eh.getEntity().getId() : null;
-        BlockHitResult blockHit = (h instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) ? bh : null;
+        Integer eid = (h instanceof EntityHitResult eh) ? eh.getEntity().getId() : null;
+        BlockHitResult bh = (h instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) ? bhr : null;
 
         if (e.isAttack()) {
             if (!lcd) {
                 lcd = true;
-                p.rlc(entityId, blockHit);
+                ppt.rlc(eid, bh);
             }
         } else if (e.isUseItem()) {
             if (!rcd) {
                 rcd = true;
-                p.rrc(entityId, blockHit);
+                ppt.rrc(eid, bh);
             }
         }
     }
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent e) {
-        if (e.phase != TickEvent.Phase.START) return;
+        if(e.phase != TickEvent.Phase.START) return;
         pop();
         cam();
         sync(1.0F);
 
-        Puppet p = puppet;
-        Minecraft mc = Minecraft.getInstance();
-        if (p == null || mc.player == null) return;
+        if(ppt == null || mc.player == null) return;
 
-        boolean isAttackDown = mc.options.keyAttack.isDown() && mc.screen == null;
-        if (isAttackDown) {
+        if(mc.options.keyAttack.isDown() && mc.screen == null) {
             HitResult h = mc.hitResult;
             BlockHitResult blockHit = (h instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) ? bh : null;
-            p.umt(blockHit);
-        } else if (lcd) {
-            lcd = false;
-            p.sm();
-        }
+            ppt.umt(blockHit);}
+        else if(lcd) {lcd = false;ppt.sm();}
 
-        boolean isUseDown = mc.options.keyUse.isDown() && mc.screen == null;
-        if (!isUseDown && rcd) {
-            rcd = false;
-            p.su();
-        }
+        if(!(mc.options.keyUse.isDown() && mc.screen == null) && rcd) {rcd = false;ppt.su();}
     }
 
     @SubscribeEvent
-    public static void rPreBody(RenderPlayerEvent.Pre e) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        float[] l = bl;if (puppet == null || l == null || p == null || e.getEntity() != p) return;
+    public static void rpreb(RenderPlayerEvent.Pre e) {
+        LocalPlayer p = mc.player;
+        float[] l = bl;if (ppt == null || l == null || p == null || e.getEntity() != p) return;
         bs = new float[]{p.getYRot(), p.yRotO, p.getXRot(), p.xRotO, p.yHeadRot, p.yHeadRotO, p.yBodyRot, p.yBodyRotO};
 
         p.setYRot(l[0]);
@@ -164,8 +147,8 @@ public class CPossess {
     }
 
     @SubscribeEvent
-    public static void rPostBody(RenderPlayerEvent.Post e) {
-        LocalPlayer p = Minecraft.getInstance().player;
+    public static void rpostb(RenderPlayerEvent.Post e) {
+        LocalPlayer p = mc.player;
         float[] s = bs; if (s == null || p == null || e.getEntity() != p) return;
 
         p.setYRot(s[0]);
@@ -178,7 +161,7 @@ public class CPossess {
         p.yBodyRotO = s[7];
         bs = null;
     }
-    public static void stop() {Minecraft mc = Minecraft.getInstance();mc.execute(() -> {puppet = null;if (mc.player != null) mc.setCameraEntity(mc.player);});}
-    @SubscribeEvent public static void perTick(TickEvent.RenderTickEvent event) {if (event.phase == TickEvent.Phase.START) {pop();sync(event.renderTickTime);}}
-    @SubscribeEvent public static void rHands(RenderHandEvent event) {if (puppet != null) {event.setCanceled(true);}}
+    public static void stop() {mc.execute(() -> {ppt = null;if(mc.player != null) mc.setCameraEntity(mc.player);});}
+    @SubscribeEvent public static void perTick(TickEvent.RenderTickEvent e) {if(e.phase == TickEvent.Phase.START) {pop();sync(e.renderTickTime);}}
+    @SubscribeEvent public static void rHands(RenderHandEvent e) {if(ppt != null) e.setCanceled(true);}
 }

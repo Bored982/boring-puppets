@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Possess {
-    private static final Map<UUID, Session> sMap = new HashMap<>();
+    private static final Map<UUID, Session> sn = new HashMap<>();
 
     private record Session(Puppet ppt) {}
 
@@ -28,27 +28,26 @@ public class Possess {
     }
 
     public static boolean init(ServerPlayer sp, Puppet ppt) {
-        if (sMap.containsKey(sp.getUUID())) return false;
-        for (Session s : sMap.values()) {if (s.ppt == ppt) return false;}
+        if (sn.containsKey(sp.getUUID())) return false;
+        for (Session s : sn.values()) {if (s.ppt == ppt) return false;}
         if (!range(sp, ppt)) return false;
 
-        sMap.put(sp.getUUID(), new Session(ppt));
-        //ppt.setPossessor(sp.getUUID());
+        sn.put(sp.getUUID(), new Session(ppt));
         ppt.possessed(true);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CPossess.start(ppt));return true;
     }
 
     public static boolean stop(ServerPlayer o) {
-        Session s = sMap.remove(o.getUUID());
+        Session s = sn.remove(o.getUUID());
         if (s == null) return false;
         end(s); return true;
     }
 
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || sMap.isEmpty()) return;
+        if (event.phase != TickEvent.Phase.END || sn.isEmpty()) return;
 
-        Iterator<Map.Entry<UUID, Session>> it = sMap.entrySet().iterator();
+        Iterator<Map.Entry<UUID, Session>> it = sn.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, Session> e = it.next();
             Session s = e.getValue();

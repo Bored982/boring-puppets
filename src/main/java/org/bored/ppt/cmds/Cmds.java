@@ -1,6 +1,7 @@
 package org.bored.ppt.cmds;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -48,7 +49,7 @@ public class Cmds {
             })))
             .then(Commands.literal("configs").then(Commands.argument("name", StringArgumentType.word()).suggests(list).executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
-                if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {src.sendSuccess(() -> Component.literal(p.s.stg()), false); return 1;}
+                if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {src.sendSuccess(() -> Component.literal("   Status of " + p.n() + ":\n" + p.s.stg()), false); return 1;}
                 src.sendFailure(Component.literal("No puppet found."));return 0;
             })))
             .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("doRespawn").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
@@ -59,6 +60,16 @@ public class Cmds {
             .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("acceptsItems").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
                 if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {p.s.ACCEPTSITEMS = BoolArgumentType.getBool(ctx, "value");src.sendSuccess(() -> Component.literal("Accepts Items Enabled"), false);return 1;}
+                src.sendFailure(Component.literal("No puppet found."));return 0;
+            })))))
+            .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("respawnTime").then(Commands.argument("value", IntegerArgumentType.integer(1, 1200)).executes(ctx -> {
+                CommandSourceStack src = ctx.getSource();
+                if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {p.s.RESPAWNTIME = IntegerArgumentType.getInteger(ctx, "value");src.sendSuccess(() -> Component.literal("Respawn Time set to " + IntegerArgumentType.getInteger(ctx, "value")), false);return 1;}
+                src.sendFailure(Component.literal("No puppet found."));return 0;
+            })))))
+            .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("respawnPos").then(Commands.argument("value", Vec3Argument.vec3(false)).executes(ctx -> {
+                CommandSourceStack src = ctx.getSource();
+                if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {p.s.RESPAWNPOS = Vec3Argument.getVec3(ctx, "value");src.sendSuccess(() -> Component.literal("Respawn Pos set to " + Math.round(p.s.RESPAWNPOS.x*100)/100 + ", " + Math.round(p.s.RESPAWNPOS.y*100)/100 + ", " + Math.round(p.s.RESPAWNPOS.z*100)/100), false);return 1;}
                 src.sendFailure(Component.literal("No puppet found."));return 0;
             })))))
             .then(Commands.literal("instruct").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("follow").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {

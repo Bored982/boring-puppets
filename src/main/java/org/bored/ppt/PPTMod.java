@@ -2,10 +2,13 @@ package org.bored.ppt;
 
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.bored.ppt.ppts.SSettings;
 import org.slf4j.Logger;
 
 @Mod(PPTMod.MODID)
@@ -21,5 +24,5 @@ public class PPTMod {
     }
 
     private void initC(final FMLCommonSetupEvent e) {Lgr.info("Boring Puppets " + v + " Client: Hello World!");}
-    //@SubscribeEvent public void initS(ServerStartingEvent e) {Lgr.info("Boring Puppets " + v + " Server: Hello World!");} asdfghjkl
+    @SubscribeEvent public void initS(ServerStartingEvent e) {SSettings.init(e);Lgr.info("Boring Puppets " + v + " Server: Hello World!");}
 }

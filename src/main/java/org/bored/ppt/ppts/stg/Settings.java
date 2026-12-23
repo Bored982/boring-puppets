@@ -1,6 +1,10 @@
 package org.bored.ppt.ppts.stg;
 
+import net.minecraft.world.phys.Vec3;
+import org.bored.ppt.ppts.SSettings;
+
 public class Settings {
+    public Vec3 RESPAWNPOS = SSettings.owsp;
     public boolean RESPAWN = true;
     public boolean ACCEPTSITEMS = false;
     public boolean AGGRESSIVE = false;
@@ -9,9 +13,10 @@ public class Settings {
     public boolean WANDERING = false;
     public boolean PUNISHES = false;
     public boolean DESTRUCTIVE = false;
+    public int RESPAWNTIME = 20;
 
-    @Deprecated(forRemoval = false, since = "v0.0.2-unstable")
-    public Settings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE) {
+    @Deprecated(since = "v0.0.2-unstable")
+    public Settings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE, int RESPAWNTIME, Vec3 RESPAWNPOS) {
         this.RESPAWN = RESPAWN;
         this.ACCEPTSITEMS = ACCEPTSITEMS;
         this.AGGRESSIVE = AGGRESSIVE;
@@ -20,7 +25,10 @@ public class Settings {
         this.WANDERING = WANDERING;
         this.PUNISHES = PUNISHES;
         this.DESTRUCTIVE = DESTRUCTIVE;
+        this.RESPAWNTIME = RESPAWNTIME;
+        this.RESPAWNPOS = RESPAWNPOS;
     }
+
     public Settings(Settings s) {
         RESPAWN = s.RESPAWN;
         ACCEPTSITEMS = s.ACCEPTSITEMS;
@@ -30,8 +38,10 @@ public class Settings {
         WANDERING = s.WANDERING;
         PUNISHES = s.PUNISHES;
         DESTRUCTIVE = s.DESTRUCTIVE;
+        RESPAWNTIME = s.RESPAWNTIME;
+        RESPAWNPOS = s.RESPAWNPOS;
     }
 
     public Settings() {}
-    public String stg() {return " - Accepts items: " + ACCEPTSITEMS + "\n - Respawns: " + RESPAWN + "\n - Aggressive: " + AGGRESSIVE + "\n - Following: " + FOLLOWING + "\n - Possessed: " + POSSESSED + "\n - Wandering: " + WANDERING + "\n - Punishes: " + PUNISHES + "\n - Destructive: " + DESTRUCTIVE;}
+    public String stg() {return " - Accepts items: " + ACCEPTSITEMS + "\n - Respawns: " + RESPAWN + "\n - Aggressive: " + AGGRESSIVE + "\n - Following: " + FOLLOWING + "\n - Possessed: " + POSSESSED + "\n - Wandering: " + WANDERING + "\n - Punishes: " + PUNISHES + "\n - Destructive: " + DESTRUCTIVE + "\n\n - Respawn Time: " + RESPAWNTIME + "\n\n - Respawn Position: " + Math.round(RESPAWNPOS.x()*100)/100 + ", " + Math.round(RESPAWNPOS.y()*100)/100 + ", " + Math.round(RESPAWNPOS.z()*100)/100;}
 }
