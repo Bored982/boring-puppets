@@ -8,8 +8,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.bored.ppt.PPTMod;
 import org.bored.ppt.ppts.Puppet;
-import org.bored.ppt.ppts.SSettings;
-import org.bored.ppt.ppts.stg.Settings;
+import org.bored.ppt.ppts.stg.SSettings;
+import org.bored.ppt.ppts.stg.PSettings;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -19,7 +19,7 @@ import java.util.List;
 public class DoRespawn {
     private static final List<Pending> PENDING = new ArrayList<>();
 
-    private record Pending(String n, Settings s, int rt) {}
+    private record Pending(String n, PSettings s, int rt) {}
     /** Call once when a puppet is destroyed. It comes back after RESPAWNTIME server ticks. */
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
@@ -44,5 +44,5 @@ public class DoRespawn {
         // i was whipping up pure shit in intellij
         if(Puppet.create(serv, serv.overworld(), p.n(), SSettings.owsp, new Vec2(0.0f, 0.0f), p.s) == null) {PPTMod.Lgr.info("this is not good i think this is the end");PPTMod.Lgr.info("yeah i think this is the end bro i think were dead");}
     }
-    public static void schedule(Puppet p) {PENDING.add(new Pending(p.n(), new Settings(p.s), p.server.getTickCount() + Math.max(1, p.s.RESPAWNTIME)));}
+    public static void schedule(Puppet p) {PENDING.add(new Pending(p.n(), new PSettings(p.s), p.server.getTickCount() + Math.max(1, p.s.RESPAWNTIME)));}
 }

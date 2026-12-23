@@ -3,14 +3,14 @@ package org.bored.ppt.gui;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.bored.ppt.ppts.Puppet;
-import org.bored.ppt.ppts.stg.Settings;
+import org.bored.ppt.ppts.stg.PSettings;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class Menu {
     // TODO: make an early test version for v0.0.2-unstable and then finish it for v0.0.3-unstable
-    private static final Map<Puppet, Settings> m = new HashMap<>();
+    private static final Map<Puppet, PSettings> m = new HashMap<>();
     private static boolean on = false;
     public static boolean init() {return false;}
 

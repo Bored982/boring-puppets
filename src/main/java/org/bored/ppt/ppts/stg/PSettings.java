@@ -1,9 +1,8 @@
 package org.bored.ppt.ppts.stg;
 
 import net.minecraft.world.phys.Vec3;
-import org.bored.ppt.ppts.SSettings;
 
-public class Settings {
+public class PSettings {
     public Vec3 RESPAWNPOS = SSettings.owsp;
     public boolean RESPAWN = true;
     public boolean ACCEPTSITEMS = false;
@@ -16,7 +15,7 @@ public class Settings {
     public int RESPAWNTIME = 20;
 
     @Deprecated(since = "v0.0.2-unstable")
-    public Settings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE, int RESPAWNTIME, Vec3 RESPAWNPOS) {
+    public PSettings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE, int RESPAWNTIME, Vec3 RESPAWNPOS) {
         this.RESPAWN = RESPAWN;
         this.ACCEPTSITEMS = ACCEPTSITEMS;
         this.AGGRESSIVE = AGGRESSIVE;
@@ -29,7 +28,7 @@ public class Settings {
         this.RESPAWNPOS = RESPAWNPOS;
     }
 
-    public Settings(Settings s) {
+    public PSettings(PSettings s) {
         RESPAWN = s.RESPAWN;
         ACCEPTSITEMS = s.ACCEPTSITEMS;
         AGGRESSIVE = s.AGGRESSIVE;
@@ -42,6 +41,6 @@ public class Settings {
         RESPAWNPOS = s.RESPAWNPOS;
     }
 
-    public Settings() {}
+    public PSettings() {}
     public String stg() {return " - Accepts items: " + ACCEPTSITEMS + "\n - Respawns: " + RESPAWN + "\n - Aggressive: " + AGGRESSIVE + "\n - Following: " + FOLLOWING + "\n - Possessed: " + POSSESSED + "\n - Wandering: " + WANDERING + "\n - Punishes: " + PUNISHES + "\n - Destructive: " + DESTRUCTIVE + "\n\n - Respawn Time: " + RESPAWNTIME + "\n\n - Respawn Position: " + Math.round(RESPAWNPOS.x()*100)/100 + ", " + Math.round(RESPAWNPOS.y()*100)/100 + ", " + Math.round(RESPAWNPOS.z()*100)/100;}
 }

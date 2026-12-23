@@ -8,7 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import org.bored.ppt.ppts.SSettings;
+import org.bored.ppt.ppts.stg.SSettings;
 import org.slf4j.Logger;
 
 @Mod(PPTMod.MODID)

@@ -18,7 +18,7 @@ import org.bored.ppt.ppts.Puppet;
 import org.bored.ppt.PPTMod;
 import org.bored.ppt.ppts.func.Follow;
 import org.bored.ppt.ppts.func.Possess;
-import org.bored.ppt.ppts.stg.Settings;
+import org.bored.ppt.ppts.stg.PSettings;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Cmds {
@@ -29,7 +29,7 @@ public class Cmds {
             .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
                 String n = StringArgumentType.getString(ctx, "name");
-                Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, src.getPosition(), src.getRotation(), new Settings());
+                Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, src.getPosition(), src.getRotation(), new PSettings());
                 if(p == null) {src.sendFailure(Component.literal("A player or an existing puppet with that name is already online."));return 0;}
                 src.sendSuccess(() -> Component.literal("Created puppet " + n + " at current position."), false);return 1;
             })))
@@ -38,7 +38,7 @@ public class Cmds {
                 String n = StringArgumentType.getString(ctx, "name");
                 Vec3 pos = Vec3Argument.getVec3(ctx, "pos");
                 if (!src.getLevel().isLoaded(BlockPos.containing(pos))) {src.sendFailure(Component.literal("Position is not loaded."));return 0;}
-                Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, pos, src.getRotation(), new Settings());
+                Puppet p = Puppet.create(src.getServer(), src.getLevel(), n, pos, src.getRotation(), new PSettings());
                 if(p == null) {src.sendFailure(Component.literal("A player or an existing puppet with that name is already online."));return 0;}
                 src.sendSuccess(() -> Component.literal("Created puppet " + n + " at " + pos.x + ", " + pos.y + ", " + pos.z), false);return 1;
             }))))

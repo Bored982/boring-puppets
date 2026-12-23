@@ -16,9 +16,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import org.bored.ppt.PPTMod;
 import org.bored.ppt.conn.Connections;
-import org.bored.ppt.ppts.stg.Settings;
+import org.bored.ppt.ppts.stg.PSettings;
 import org.bored.ppt.ppts.stg.misc.AcceptsItems;
 import org.bored.ppt.ppts.stg.misc.DoRespawn;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +29,7 @@ public class Puppet extends ServerPlayer {
     private BlockPos mP = null;
     private Vec3 kb;
 
-    public Settings s;
+    public PSettings s;
 
     private boolean m = false;
     private float mDMG = 0.0F;
@@ -39,10 +38,10 @@ public class Puppet extends ServerPlayer {
     private volatile boolean ai, p, rJ, rSk, rSt;
     private volatile float rSe, rF, rY, rP;
 
-    private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile, Settings s) {super(server, level, profile); this.s = new Settings(s);}
+    private Puppet(MinecraftServer server, ServerLevel level, GameProfile profile, PSettings s) {super(server, level, profile); this.s = new PSettings(s);}
 
     @Nullable
-    public static Puppet create(MinecraftServer srv, ServerLevel lvl, String n, Vec3 pos, Vec2 hrot, Settings s) {
+    public static Puppet create(MinecraftServer srv, ServerLevel lvl, String n, Vec3 pos, Vec2 hrot, PSettings s) {
         if(srv.getPlayerList().getPlayerByName(n) != null) {return null;}
 
         GameProfile pro = new GameProfile(UUIDUtil.createOfflinePlayerUUID(n), n);
