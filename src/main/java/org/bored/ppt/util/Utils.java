@@ -3,11 +3,12 @@ package org.bored.ppt.util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.bored.ppt.ppts.Puppet;
+import org.bored.ppt.ppts.func.Aggress;
+import org.bored.ppt.ppts.func.Punish;
 
 public class Utils {
     public record Look(float y, float p, float yl, float pl, double h) {}
 
-    /** Turns the puppet's rotation toward a point, limited to maxTurn degrees per call. */
     public static Look at(Puppet ppt, Vec3 point, float maxTurn) {
         Vec3 d = point.subtract(ppt.getEyePosition());
         double h = Math.sqrt(d.x * d.x + d.z * d.z);
@@ -19,5 +20,8 @@ public class Utils {
         float p = ppt.getXRot() + Mth.clamp(tp - ppt.getXRot(), -maxTurn, maxTurn);
 
         return new Look(y, p, Mth.wrapDegrees(ty - y), tp - p, h);
+    }
+    public static boolean funcs(Puppet p) {
+        return p.p() || Punish.busy(p) || Aggress.busy(p);
     }
 }

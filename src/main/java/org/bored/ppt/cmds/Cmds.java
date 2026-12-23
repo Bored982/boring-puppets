@@ -16,6 +16,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.bored.ppt.ppts.Puppet;
 import org.bored.ppt.PPTMod;
+import org.bored.ppt.ppts.func.Aggress;
 import org.bored.ppt.ppts.func.Follow;
 import org.bored.ppt.ppts.func.Possess;
 import org.bored.ppt.ppts.func.Punish;
@@ -79,9 +80,11 @@ public class Cmds {
                     if(BoolArgumentType.getBool(ctx, "value")) {
                         if(!Follow.init(src.getPlayerOrException(), ppt)) {src.sendFailure(Component.literal(ppt.getGameProfile().getName() + " is already following someone."));return 0;}
                         else{src.sendSuccess(() -> Component.literal(ppt.getGameProfile().getName() + " is now following you."), false);return 1;}}
-                    else{if(!Follow.stop(ppt)) {src.sendFailure(Component.literal("That puppet isnt following anyone."));return 0;}}}
+                    else {
+                        if(!Follow.stop(ppt)) {src.sendFailure(Component.literal("That puppet isnt following anyone.")); return 0;}
+                        else src.sendSuccess(() -> Component.literal("Stopped following."), false);return 1;
+                    }}
                 else{src.sendFailure(Component.literal("No puppet found."));return 0;}
-                src.sendFailure(Component.literal("if your seeing this please report it to the dev"));return 0;
             })))))
             .then(Commands.literal("instruct").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("punish").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
@@ -89,9 +92,23 @@ public class Cmds {
                     if(BoolArgumentType.getBool(ctx, "value")) {
                         if(!Punish.init(ppt)) {src.sendFailure(Component.literal(ppt.getGameProfile().getName() + " is already punishing attackers."));return 0;}
                         else{src.sendSuccess(() -> Component.literal(ppt.getGameProfile().getName() + " is now punishing attackers."), false);return 1;}}
-                    else{if(!Punish.stop(ppt)) {src.sendFailure(Component.literal("That puppet isnt punishing attackers."));return 0;}}}
+                    else {
+                        if(!Punish.stop(ppt)) {src.sendFailure(Component.literal("That puppet isnt punishing attackers.")); return 0; }
+                        else src.sendSuccess(() -> Component.literal("Stopped punishing."), false); return 1;
+                    }}
                 else{src.sendFailure(Component.literal("No puppet found."));return 0;}
-                src.sendFailure(Component.literal("if your seeing this please report it to the dev"));return 0;
+            })))))
+            .then(Commands.literal("instruct").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("aggress").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
+                CommandSourceStack src = ctx.getSource();
+                if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet ppt) {
+                    if(BoolArgumentType.getBool(ctx, "value")) {
+                        if(!Aggress.init(ppt)) {src.sendFailure(Component.literal(ppt.getGameProfile().getName() + " is already aggressive."));return 0;}
+                        else{src.sendSuccess(() -> Component.literal(ppt.getGameProfile().getName() + " is now aggressive."), false);return 1;}}
+                    else {
+                        if(!Aggress.stop(ppt)) {src.sendFailure(Component.literal("That puppet isnt punishing attackers."));return 0;}
+                        else src.sendSuccess(() -> Component.literal("Stopped being aggressive."), false);return 1;
+                    }}
+                else{src.sendFailure(Component.literal("No puppet found."));return 0;}
             })))))
             .then(Commands.literal("possess").then(Commands.argument("name", StringArgumentType.word()).suggests(list).executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();

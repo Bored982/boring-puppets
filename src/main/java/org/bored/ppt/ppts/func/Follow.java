@@ -1,8 +1,6 @@
 package org.bored.ppt.ppts.func;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,7 +23,7 @@ public class Follow {
         ppt.s.FOLLOWING = true;ppt.ai(true);return true;
     }
 
-    private static void end(Puppet ppt) {ppt.s.FOLLOWING = false;ppt.ai(false);}
+    private static void end(Puppet ppt) {ppt.s.FOLLOWING = false;if (!Punish.busy(ppt) && !Aggress.busy(ppt)) ppt.ai(false);}
 
     private static void perTick(ServerPlayer sp, Puppet ppt) {
         Utils.Look l = Utils.at(ppt, sp.getEyePosition(), 30.0F);
@@ -49,7 +47,7 @@ public class Follow {
 
             if (!(sp instanceof Puppet ppt)) {it.remove();continue;}
             if (ppt.isRemoved() || ppt.isDeadOrDying() || o == null || o.isRemoved()) {end(ppt);it.remove();continue;}
-            if (ppt.p() || Punish.isEngaged(ppt)) continue;
+            if (Utils.funcs(ppt)) continue;
             perTick(o, ppt);
         }
     }
