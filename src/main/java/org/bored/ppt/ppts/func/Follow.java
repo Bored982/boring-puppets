@@ -8,6 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.bored.ppt.PPTMod;
 import org.bored.ppt.ppts.Puppet;
+import org.bored.ppt.util.Utils;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -27,24 +28,12 @@ public class Follow {
     private static void end(Puppet ppt) {ppt.s.FOLLOWING = false;ppt.ai(false);}
 
     private static void perTick(ServerPlayer sp, Puppet ppt) {
-        float y = ppt.getYRot();
-        float p = ppt.getXRot();
+        Utils.Look l = Utils.at(ppt, sp.getEyePosition(), 30.0F);
 
-        Vec3 d = sp.position().subtract(ppt.position());
-        double h = Math.sqrt(d.x * d.x + d.z * d.z);
+        if (sp.serverLevel() != ppt.serverLevel() || l.h() > 64.0) {ppt.inp(0.0F, 0.0F, false, false, false, ppt.getYRot(), ppt.getXRot());return;}
 
-        if (sp.serverLevel() != ppt.serverLevel() || h > 64.0) {ppt.inp(0.0F, 0.0F, false, false, false, y, p);return;}
-
-        float ty = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-        float tp = (float) -Math.toDegrees(Math.atan2(sp.getEyeY() - ppt.getEyeY(), Math.max(h, 0.01)));
-        tp = Mth.clamp(tp, -90.0F, 90.0F);
-
-        y += Mth.clamp(Mth.wrapDegrees(ty - y), - 30.0F, 30.0F);
-        p += Mth.clamp(tp - p, - 30.0F, 30.0F);
-
-        float f = (h > 3.0 && Math.abs(Mth.wrapDegrees(ty - y)) < 45.0F) ? 1.0F : 0.0F;
-
-        ppt.inp(0.0F, f, f > 0.0F && (ppt.horizontalCollision || ppt.isInWater() || ppt.isInLava()), false, f > 0.0F && h > 10.0, y, p);
+        float f = (l.h() > 3.0 && Math.abs(l.yl()) < 45.0F) ? 1.0F : 0.0F;
+        ppt.inp(0.0F, f, f > 0.0F && (ppt.horizontalCollision || ppt.isInWater() || ppt.isInLava()), false, f > 0.0F && l.h() > 10.0, l.y(), l.p());
     }
 
     @SubscribeEvent
@@ -60,7 +49,7 @@ public class Follow {
 
             if (!(sp instanceof Puppet ppt)) {it.remove();continue;}
             if (ppt.isRemoved() || ppt.isDeadOrDying() || o == null || o.isRemoved()) {end(ppt);it.remove();continue;}
-            if (ppt.p()) continue; // you are driving it; walking resumes after /puppets release
+            if (ppt.p() || Punish.isEngaged(ppt)) continue;
             perTick(o, ppt);
         }
     }
