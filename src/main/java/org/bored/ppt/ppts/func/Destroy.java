@@ -10,7 +10,7 @@ import org.bored.ppt.ppts.Puppet;
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Destroy {
     public static boolean init(ServerPlayer sp, Puppet ppt) {
-    if (ppt.p()) return false;
+    if (ppt.s.POSSESSED) return false;
     // TODO: insert init stuff here
     ppt.s.DESTRUCTIVE = true;ppt.ai(true);return true;
 }

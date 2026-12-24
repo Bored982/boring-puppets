@@ -27,21 +27,17 @@ public class Menu extends Screen {
 
     public Menu() {super(Component.literal(""));}
 
-    public static void open() {
-        if (mc.player == null) return;
-        if (mc.getSingleplayerServer() == null) {
-            mc.player.displayClientMessage(Component.literal("The puppet menu only works in singleplayer."), true);
-            return;
-        }
-        mc.setScreen(new Menu());
+    public static boolean init1() {
+        if(mc.player == null && mc.getSingleplayerServer() == null) return false;
+        mc.setScreen(new Menu());return true;
     }
 
-    private void act(String name, BiConsumer<ServerPlayer, Puppet> action) {
+    private void act(String n, BiConsumer<ServerPlayer, Puppet> action) {
         assert mc.player != null;
         UUID me = mc.player.getUUID();
         s().execute(() -> {
             ServerPlayer sp = s().getPlayerList().getPlayer(me);
-            if (sp != null && s().getPlayerList().getPlayerByName(name) instanceof Puppet p) action.accept(sp, p);
+            if (sp != null && s().getPlayerList().getPlayerByName(n) instanceof Puppet p) action.accept(sp, p);
             mc.execute(() -> {
                 if (mc.screen == this) rebuildWidgets();
             });
@@ -90,7 +86,7 @@ public class Menu extends Screen {
             gg.drawCenteredString(this.font, "No puppets yet. Create one with /puppets create <name>", this.width / 2, this.height / 2 - 10, 0xAAAAAA);
         } else {
             gg.fill(8, 8, this.width*5/16, this.height - 8, 0x99000000);
-            gg.fill(this.width*5/16, 30, this.width - 8, this.height - 8, 0x82000000);
+            gg.fill(this.width*5/16, 8, this.width - 8, this.height - 8, 0x82000000);
             gg.fill(0, 0, 8, this.height, 0x55000000);
             gg.fill(this.width-8, 0, this.width, this.height, 0x55000000);
             gg.fill(8, 0, this.width-8, 8, 0x55000000);
@@ -102,9 +98,9 @@ public class Menu extends Screen {
         super.render(gg, mouseX, mouseY, partialTick);
     }
 
-    private void func(int x, int y, int w, String l, boolean value, BiConsumer<ServerPlayer, Puppet> t, Consumer<Puppet> f) {addRenderableWidget(CycleButton.onOffBuilder(value).create(x, y, w, 20, Component.literal(l), (b, v) -> act(s, (sp, p) -> { if (v) t.accept(sp, p); else f.accept(p); })));}
-    private void func(int x, int y, int w, String label, boolean value, Consumer<Puppet> t, Consumer<Puppet> f) {addRenderableWidget(CycleButton.onOffBuilder(value).create(x, y, w, 20, Component.literal(label), (b, v) -> act(s, (sp, p) -> { if (v) t.accept(p); else f.accept(p); })));}
-    private void pstg(int x, int y, int w, String label, boolean value, Setter setter) {addRenderableWidget(CycleButton.onOffBuilder(value).create(x, y, w, 20, Component.literal(label), (b, v) -> act(s, (sp, p) -> setter.set(p, v))));}
+    private void func(int x, int y, int w, String l, boolean value, BiConsumer<ServerPlayer, Puppet> t, Consumer<Puppet> f) {addRenderableWidget(CycleButton.onOffBuilder(value).create(x, y, w, 20, Component.literal(l), (b, v1) -> act(s, (sp, p) -> { if (v1) t.accept(sp, p); else f.accept(p); })));}
+    private void func(int x, int y, int w, String l, boolean v, Consumer<Puppet> t, Consumer<Puppet> f) {addRenderableWidget(CycleButton.onOffBuilder(v).create(x, y, w, 20, Component.literal(l), (b, v1) -> act(s, (sp, p) -> { if (v1) t.accept(p); else f.accept(p); })));}
+    private void pstg(int x, int y, int w, String l, boolean v, Setter s) {addRenderableWidget(CycleButton.onOffBuilder(v).create(x, y, w, 20, Component.literal(l), (b, v1) -> act(this.s, (sp, p) -> s.set(p, v1))));}
     private Puppet ppt(String name) {return s().getPlayerList().getPlayerByName(name) instanceof Puppet p ? p : null;}
     private MinecraftServer s() { return mc.getSingleplayerServer(); }
     @Override public boolean isPauseScreen() {return false;}

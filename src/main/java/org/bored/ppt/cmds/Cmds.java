@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.bored.ppt.gui.Menu;
 import org.bored.ppt.ppts.Puppet;
 import org.bored.ppt.PPTMod;
 import org.bored.ppt.ppts.func.*;
@@ -52,12 +53,12 @@ public class Cmds {
                 if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {src.sendSuccess(() -> Component.literal("   Status of " + p.n() + ":\n" + p.s.stg()), false); return 1;}
                 src.sendFailure(Component.literal("No puppet found."));return 0;
             })))
-            .then(Commands.literal("configs").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("gui").executes(ctx -> {
+            .then(Commands.literal("configs").then(Commands.literal("gui").executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
+                if(!Menu.init1()) {src.sendFailure(Component.literal("Something went wrong. If your seeing this, please report it to the dev."));return 0;}
+                else {src.sendSuccess(() -> Component.literal("This is an experimental feature."), false);}
                 return 1;
-                //if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {src.sendSuccess(() -> Component.literal("   Status of " + p.n() + ":\n" + p.s.stg()), false); return 1;}
-                //src.sendFailure(Component.literal("No gui has been made yet."));return 0;
-            }))))
+            })))
             .then(Commands.literal("configure").then(Commands.argument("name", StringArgumentType.word()).suggests(list).then(Commands.literal("doRespawn").then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
                 if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet p) {p.s.RESPAWN = BoolArgumentType.getBool(ctx, "value");src.sendSuccess(() -> Component.literal("Respawns Enabled"), false);return 1;}
@@ -123,11 +124,11 @@ public class Cmds {
                 CommandSourceStack src = ctx.getSource();
                 if(src.getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(ctx, "name")) instanceof Puppet ppt) {
                     if(BoolArgumentType.getBool(ctx, "value")) {
-                        if(!Wander.init(ppt)) {src.sendFailure(Component.literal(ppt.getGameProfile().getName() + " is already aggressive."));return 0;}
-                        else{src.sendSuccess(() -> Component.literal(ppt.getGameProfile().getName() + " is now aggressive."), false);return 1;}}
+                        if(!Wander.init(ppt)) {src.sendFailure(Component.literal(ppt.getGameProfile().getName() + " is already wandering."));return 0;}
+                        else{src.sendSuccess(() -> Component.literal(ppt.getGameProfile().getName() + " is now wandering."), false);return 1;}}
                     else {
                         if(!Wander.stop(ppt)) {src.sendFailure(Component.literal("That puppet isnt punishing attackers."));return 0;}
-                        else src.sendSuccess(() -> Component.literal("Stopped being aggressive."), false);return 1;
+                        else src.sendSuccess(() -> Component.literal("Stopped wandering."), false);return 1;
                     }}
                 else{src.sendFailure(Component.literal("No puppet found."));return 0;}
             })))))

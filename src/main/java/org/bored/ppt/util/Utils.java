@@ -22,6 +22,6 @@ public class Utils {
         return new Look(y, p, Mth.wrapDegrees(ty - y), tp - p, h);
     }
     public static boolean funcs(Puppet p) {
-        return p.p() || Punish.busy(p) || Aggress.busy(p);
+        return p.s.POSSESSED || Punish.busy(p) || Aggress.busy(p);
     }
 }

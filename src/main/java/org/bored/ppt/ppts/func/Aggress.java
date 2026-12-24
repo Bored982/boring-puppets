@@ -24,7 +24,7 @@ public class Aggress {
     private static final Map<UUID, State> s = new HashMap<>();
 
     public static boolean init(Puppet ppt) {
-        if (ppt.p()) return false;
+        if (ppt.s.POSSESSED) return false;
         ppt.s.AGGRESSIVE = true;
         return true;
     }
@@ -98,7 +98,7 @@ public class Aggress {
                 if (old != null && old.e) end(ppt);
                 continue;
             }
-            if(ppt.isRemoved() || ppt.isDeadOrDying() || ppt.p() || Punish.busy(ppt)) continue;
+            if(ppt.isRemoved() || ppt.isDeadOrDying() || ppt.s.POSSESSED || Punish.busy(ppt)) continue;
             perTick(ppt, Aggress.s.computeIfAbsent(ppt.getUUID(), k -> new State()), n);
         }
     }

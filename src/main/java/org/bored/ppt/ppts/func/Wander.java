@@ -34,7 +34,7 @@ public class Wander {
     private static final Map<UUID, State> sm = new HashMap<>();
 
     public static boolean init(Puppet ppt) {
-        if (ppt.p()) return false;
+        if (ppt.s.POSSESSED) return false;
         ppt.s.WANDERING = true;
         return true;
     }
@@ -100,7 +100,7 @@ public class Wander {
             if(!(pl instanceof Puppet ppt)) continue;
 
             if(!ppt.s.WANDERING) {if (!sm.isEmpty() && sm.remove(ppt.getUUID()) != null) continue; end(ppt);}
-            if(ppt.isRemoved() || ppt.isDeadOrDying() || ppt.p() || ppt.s.FOLLOWING || Punish.busy(ppt) || Aggress.busy(ppt)) continue;
+            if(ppt.isRemoved() || ppt.isDeadOrDying() || ppt.s.POSSESSED || ppt.s.FOLLOWING || Punish.busy(ppt) || Aggress.busy(ppt)) continue;
 
             State st = sm.get(ppt.getUUID());
             if(st == null || st.ppt != ppt) {st = new State(ppt, n);sm.put(ppt.getUUID(), st);}
@@ -108,5 +108,5 @@ public class Wander {
         }
     }
     private static void end(Puppet ppt) {if (!ppt.s.FOLLOWING && !Punish.busy(ppt) && !Aggress.busy(ppt)) ppt.ai(false);}
-    private static int i(Puppet ppt) {return 40 + ppt.getRandom().nextInt(120 - 40 + 1);}
+    private static int i(Puppet ppt) {return 40 + ppt.getRandom().nextInt(81);}
 }

@@ -18,7 +18,7 @@ public class Follow {
     private static final Map<UUID, UUID> sMap = new HashMap<>();
 
     public static boolean init(ServerPlayer sp, Puppet ppt) {
-        if (ppt.p()) return false;
+        if (ppt.s.POSSESSED) return false;
         sMap.put(ppt.getUUID(), sp.getUUID());
         ppt.s.FOLLOWING = true;ppt.ai(true);return true;
     }

@@ -20,7 +20,6 @@ public class DoRespawn {
     private static final List<Pending> PENDING = new ArrayList<>();
 
     private record Pending(String n, PSettings s, int rt) {}
-    /** Call once when a puppet is destroyed. It comes back after RESPAWNTIME server ticks. */
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) return;

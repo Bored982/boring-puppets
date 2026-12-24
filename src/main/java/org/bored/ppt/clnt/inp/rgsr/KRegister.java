@@ -16,6 +16,6 @@ public class KRegister {
     public static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
         if (mc.player == null) return;
-        while(Keys.km.get("Menu").consumeClick() && mc.screen == null) Menu.open();
+        while(Keys.km.get("Menu").consumeClick() && mc.screen == null) Menu.init1();
     }
 }

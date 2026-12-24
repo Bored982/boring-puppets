@@ -22,7 +22,7 @@ public class Punish {
     private static final Map<UUID, Target> t = new HashMap<>();
 
     public static boolean init(Puppet ppt) {
-        if (ppt.p()) return false;
+        if (ppt.s.POSSESSED) return false;
         ppt.s.PUNISHES = true;
         return true;
     }
@@ -42,7 +42,7 @@ public class Punish {
 
     @SubscribeEvent
     public static void h(LivingHurtEvent e) {
-        if (!(e.getEntity() instanceof Puppet ppt) || !ppt.s.PUNISHES || ppt.p()) return;
+        if (!(e.getEntity() instanceof Puppet ppt) || !ppt.s.PUNISHES || ppt.s.POSSESSED) return;
         if (!(e.getSource().getEntity() instanceof LivingEntity le) || le == ppt) return;
 
         t.put(ppt.getUUID(), new Target(le.getUUID(), ppt.server.getTickCount() + 300));
@@ -59,7 +59,7 @@ public class Punish {
             if (!(e.getServer().getPlayerList().getPlayer(ey.getKey()) instanceof Puppet ppt)) {it.remove();continue;}
 
             Entity ae = ppt.serverLevel().getEntity(ey.getValue().attacker());
-            if (ppt.isRemoved() || ppt.isDeadOrDying() || !ppt.s.PUNISHES || ppt.p() || e.getServer().getTickCount() > ey.getValue().expireTick()|| !(ae instanceof LivingEntity le)|| !le.isAlive()|| ppt.distanceToSqr(le) > 576) {it.remove();end(ppt);continue;}
+            if (ppt.isRemoved() || ppt.isDeadOrDying() || !ppt.s.PUNISHES || ppt.s.POSSESSED || e.getServer().getTickCount() > ey.getValue().expireTick()|| !(ae instanceof LivingEntity le)|| !le.isAlive()|| ppt.distanceToSqr(le) > 576) {it.remove();end(ppt);continue;}
             perTick(ppt, le);
         }
     }

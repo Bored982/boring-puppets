@@ -33,7 +33,7 @@ public class Possess {
         if (!range(sp, ppt)) return false;
 
         sn.put(sp.getUUID(), new Session(ppt));
-        ppt.possessed(true);
+        ppt.s.POSSESSED = true;
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CPossess.start(ppt));return true;
     }
 
@@ -57,6 +57,6 @@ public class Possess {
         }
     }
 
-    private static void end(Session s) {s.ppt.possessed(false);DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> CPossess::stop);}
+    private static void end(Session s) {s.ppt.s.POSSESSED = false;DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> CPossess::stop);}
     @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e) {if(e.getEntity() instanceof ServerPlayer sp) stop(sp);}
 }

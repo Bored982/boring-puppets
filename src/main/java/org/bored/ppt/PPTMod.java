@@ -8,6 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.bored.ppt.clnt.inp.Keys;
 import org.bored.ppt.ppts.stg.SSettings;
 import org.slf4j.Logger;
 
@@ -18,6 +19,7 @@ public class PPTMod {
     public static final Logger Lgr = LogUtils.getLogger();
 
     public PPTMod() {
+        Keys.init();
         IEventBus eb = FMLJavaModLoadingContext.get().getModEventBus();
         eb.addListener(this::initC);
         MinecraftForge.EVENT_BUS.register(this);
