@@ -20,8 +20,8 @@ Puppets are fake ServerPlayer entities. They have deterministic UUIDs based on t
 - **`/puppets instruct <name> punish <value>`** If **`<value>`** is **`true`**, instructs the puppet with **`<name>`** to retaliate against entities that attack it. If **`<value>`** is **`false`**, disables this behavior.
 - **`/puppets instruct <name> aggress <value>`** If **`<value>`** is **`true`**, makes the puppet with **`<name>`** attack nearby targets within its **Field of Vision**. If **`<value>`** is **`false`**, disables aggressive behavior.
 - **`/puppets instruct <name> wander <value>`** If **`<value>`** is **`true`**, instructs the puppet with **`<name>`** to wander around autonomously within **`wanderRadius`** blocks. If **`<value>`** is **`false`**, stops the puppet from wandering.
-- ***Note that ``/puppets config gui`` is experimental and prone to breaking.***
-- ***An alternative method for accessing ``/puppets config gui`` is pressing 0.***
+- ***Note that ``/puppets config gui`` is experimental and prone to breaking. And an alternative method for accessing this command is pressing 0.***
+- ***Puppets now retain their settings after death.***
 
 ### v0.0.1-unstable (Forge 47.x)
 - **`/puppets create <name>`** Creates a puppet with **<name>** at the player's current coordinates facing south at the same pitch rotation as the player.
