@@ -12,10 +12,11 @@ public class PSettings {
     public boolean WANDERING = false;
     public boolean PUNISHES = false;
     public boolean DESTRUCTIVE = false;
+    public double WANDERRADIUS = 8.0;
     public int RESPAWNTIME = 20;
 
     @Deprecated(since = "v0.0.2-unstable")
-    public PSettings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE, int RESPAWNTIME, Vec3 RESPAWNPOS) {
+    public PSettings(boolean RESPAWN, boolean ACCEPTSITEMS, boolean AGGRESSIVE, boolean FOLLOWING, boolean POSSESSED, boolean WANDERING, boolean PUNISHES, boolean DESTRUCTIVE, double WANDERRADIUS, int RESPAWNTIME, Vec3 RESPAWNPOS) {
         this.RESPAWN = RESPAWN;
         this.ACCEPTSITEMS = ACCEPTSITEMS;
         this.AGGRESSIVE = AGGRESSIVE;
@@ -24,6 +25,7 @@ public class PSettings {
         this.WANDERING = WANDERING;
         this.PUNISHES = PUNISHES;
         this.DESTRUCTIVE = DESTRUCTIVE;
+        this.WANDERRADIUS = WANDERRADIUS;
         this.RESPAWNTIME = RESPAWNTIME;
         this.RESPAWNPOS = RESPAWNPOS;
     }
@@ -37,10 +39,11 @@ public class PSettings {
         WANDERING = s.WANDERING;
         PUNISHES = s.PUNISHES;
         DESTRUCTIVE = s.DESTRUCTIVE;
+        WANDERRADIUS = s.WANDERRADIUS;
         RESPAWNTIME = s.RESPAWNTIME;
         RESPAWNPOS = s.RESPAWNPOS;
     }
 
     public PSettings() {}
-    public String stg() {return " - Accepts items: " + ACCEPTSITEMS + "\n - Respawns: " + RESPAWN + "\n - Aggressive: " + AGGRESSIVE + "\n - Following: " + FOLLOWING + "\n - Possessed: " + POSSESSED + "\n - Wandering: " + WANDERING + "\n - Punishes: " + PUNISHES + "\n - Destructive: " + DESTRUCTIVE + "\n\n - Respawn Time: " + RESPAWNTIME + "\n\n - Respawn Position: " + Math.round(RESPAWNPOS.x()*100)/100 + ", " + Math.round(RESPAWNPOS.y()*100)/100 + ", " + Math.round(RESPAWNPOS.z()*100)/100;}
+    public String stg() {return " - Accepts items: " + ACCEPTSITEMS + "\n - Respawns: " + RESPAWN + "\n - Aggressive: " + AGGRESSIVE + "\n - Following: " + FOLLOWING + "\n - Possessed: " + POSSESSED + "\n - Wandering: " + WANDERING + "\n - Punishes: " + PUNISHES + "\n - Destructive: " + DESTRUCTIVE + "\n\n - Respawn Time: " + RESPAWNTIME + "\n\n - Respawn Position: " + Math.round(RESPAWNPOS.x()*100)/100 + ", " + Math.round(RESPAWNPOS.y()*100)/100 + ", " + Math.round(RESPAWNPOS.z()*100)/100 + "\n -Wander Radius: " + WANDERRADIUS;}
 }

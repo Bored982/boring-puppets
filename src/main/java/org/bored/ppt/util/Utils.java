@@ -11,7 +11,7 @@ public class Utils {
 
     public static Look at(Puppet ppt, Vec3 point, float maxTurn) {
         Vec3 d = point.subtract(ppt.getEyePosition());
-        double h = Math.sqrt(d.x * d.x + d.z * d.z);
+        double h = UMath.dt(d.x, d.z);
 
         float ty = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float tp = Mth.clamp((float) -Math.toDegrees(Math.atan2(d.y, Math.max(h, 0.01))), -90.0F, 90.0F);

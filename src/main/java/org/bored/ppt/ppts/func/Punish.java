@@ -17,9 +17,9 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = PPTMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Punish {
-    private static final Map<UUID, Target> t = new HashMap<>();
-
     private record Target(UUID attacker, int expireTick) {}
+
+    private static final Map<UUID, Target> t = new HashMap<>();
 
     public static boolean init(Puppet ppt) {
         if (ppt.p()) return false;
@@ -30,8 +30,14 @@ public class Punish {
     public static boolean stop(Puppet ppt) {
         //boolean p = ppt.s.PUNISHES;
         ppt.s.PUNISHES = false;
-        if (t.remove(ppt.getUUID()) != null) free(ppt);
+        if (t.remove(ppt.getUUID()) != null) end(ppt);
         return false;
+    }
+
+    private static void perTick(Puppet ppt, LivingEntity t) {
+        ppt.ai(true); Utils.Look l = Utils.at(ppt, t.getEyePosition(), 45.0F);
+        ppt.inp(0.0F, 0.0F, false, false, false, l.y(), l.p());
+        if (Math.abs(l.yl()) < 20.0f && Math.abs(l.pl()) < 30.0f && ppt.distanceToSqr(t) <= 9 && ppt.getAttackStrengthScale(0.0f) >= 0.95f) ppt.rlc(t.getId(), null);
     }
 
     @SubscribeEvent
@@ -40,12 +46,6 @@ public class Punish {
         if (!(e.getSource().getEntity() instanceof LivingEntity le) || le == ppt) return;
 
         t.put(ppt.getUUID(), new Target(le.getUUID(), ppt.server.getTickCount() + 300));
-    }
-
-    private static void perTick(Puppet ppt, LivingEntity t) {
-        ppt.ai(true); Utils.Look l = Utils.at(ppt, t.getEyePosition(), 45.0F);
-        ppt.inp(0.0F, 0.0F, false, false, false, l.y(), l.p());
-        if (Math.abs(l.yl()) < 20.0f && Math.abs(l.pl()) < 30.0f && ppt.distanceToSqr(t) <= 9 && ppt.getAttackStrengthScale(0.0f) >= 0.95f) ppt.rlc(t.getId(), null);
     }
 
     @SubscribeEvent
@@ -59,10 +59,10 @@ public class Punish {
             if (!(e.getServer().getPlayerList().getPlayer(ey.getKey()) instanceof Puppet ppt)) {it.remove();continue;}
 
             Entity ae = ppt.serverLevel().getEntity(ey.getValue().attacker());
-            if (ppt.isRemoved() || ppt.isDeadOrDying() || !ppt.s.PUNISHES || ppt.p() || e.getServer().getTickCount() > ey.getValue().expireTick()|| !(ae instanceof LivingEntity le)|| !le.isAlive()|| ppt.distanceToSqr(le) > 576) {it.remove();free(ppt);continue;}
+            if (ppt.isRemoved() || ppt.isDeadOrDying() || !ppt.s.PUNISHES || ppt.p() || e.getServer().getTickCount() > ey.getValue().expireTick()|| !(ae instanceof LivingEntity le)|| !le.isAlive()|| ppt.distanceToSqr(le) > 576) {it.remove();end(ppt);continue;}
             perTick(ppt, le);
         }
     }
     public static boolean busy(Puppet ppt) {return t.containsKey(ppt.getUUID());}
-    private static void free(Puppet ppt) {if(!ppt.s.FOLLOWING && !Aggress.busy(ppt)) ppt.ai(false);}
+    private static void end(Puppet ppt) {if(!ppt.s.FOLLOWING && !Aggress.busy(ppt)) ppt.ai(false);}
 }
